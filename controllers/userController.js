@@ -1,5 +1,4 @@
 const User = require("../models/userSchema");
-const bcrypt = require("bcryptjs");
 const generateToken = require("../utils/generateToken");
 
 const signupUser = async (req, res) => {
@@ -10,7 +9,7 @@ const signupUser = async (req, res) => {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const exist = await User.findOne({ email });
+    const exist = await User.findOne({ email : email.trim().toLowerCase(),});
     if (exist) {
       return res.status(400).json({ message: "User already exists" });
     }
@@ -18,9 +17,9 @@ const signupUser = async (req, res) => {
     
 
     const user = await User.create({
-      fullName,
-      email,
-      phoneNumber,
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      phoneNumber: phoneNumber.trim(),
       password,
     });
 
@@ -48,12 +47,12 @@ const loginUser = async (req, res) => {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.trim().toLowerCase(), }).select("+password");
     if (!user) {
       return res.status(400).json({ message: "User does not exist" });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(400).json({ message: "Invalid credentials" });
     }
