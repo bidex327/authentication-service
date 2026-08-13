@@ -7,12 +7,14 @@ const generateToken = (userId) => {
   }
 
   try {
-    const token = jwt.sign({ Id: userId }, process.env.SECRET_KEY, {
-      expiresIn: "30m",
-    });
-    return token;
+    return jwt.sign(
+      { id: userId }, // ✅ lowercase id
+      process.env.SECRET_KEY,
+      {
+        expiresIn: "50m",
+      }
+    );
   } catch (err) {
-    // Throw the error so the caller can handle it
     throw new Error(`Error generating token: ${err.message}`);
   }
 };

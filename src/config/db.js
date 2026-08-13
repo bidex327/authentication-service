@@ -30,5 +30,5 @@ const dbConnect = async () => {
   return cached.conn;
 };
 
-module.exports = { dbConnect };
+module.exports = dbConnect ;
 
